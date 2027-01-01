@@ -1,4 +1,4 @@
-// InventoryPro ERP — Phase 1 progressive UI helpers
+// Inventra — Progressive UI helpers
 document.addEventListener("DOMContentLoaded", () => {
   // Prevent double form submission during tenant DB provisioning
   document.querySelectorAll("form[data-disable-on-submit]").forEach((form) => {

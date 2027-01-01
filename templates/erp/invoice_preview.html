@@ -2,9 +2,9 @@
 {% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
 {% block body %}
 <div style="max-width:820px;margin:2rem auto;background:#fff;padding:2.5rem;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #2563eb;padding-bottom:1rem;margin-bottom:1.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1f5951;padding-bottom:1rem;margin-bottom:1.5rem;">
     <div>
-      <h1 style="margin:0;font-size:1.6rem;">{{ invoice.company_snapshot.name|default:"InventoryPro ERP" }}</h1>
+      <h1 style="margin:0;font-size:1.6rem;color:#12211e;">{{ invoice.company_snapshot.name|default:"Inventra" }}</h1>
       <div style="font-size:0.86rem;color:#475569;">{{ invoice.company_snapshot.address }}</div>
       <div style="font-size:0.86rem;color:#475569;">Tax ID: {{ invoice.company_snapshot.tax_registration|default:"—" }}</div>
     </div>

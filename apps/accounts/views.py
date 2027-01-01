@@ -47,7 +47,7 @@ def _send_verification_email(user: User, raw_token: str) -> None:
     link = f"{settings.SITE_URL}/verify-email/?token={raw_token}"
     try:
         send_mail(
-            subject="Verify your InventoryPro ERP account",
+            subject="Verify your Inventra account",
             message=(
                 f"Hello {user.full_name},\n\n"
                 f"Please verify your email address by visiting:\n{link}\n\n"
@@ -65,7 +65,7 @@ def _send_password_reset_email(user: User, raw_token: str) -> None:
     link = f"{settings.SITE_URL}/reset-password/?token={raw_token}"
     try:
         send_mail(
-            subject="Reset your InventoryPro ERP password",
+            subject="Reset your Inventra password",
             message=(
                 f"Hello {user.full_name},\n\n"
                 f"Reset your password using the link below:\n{link}\n\n"

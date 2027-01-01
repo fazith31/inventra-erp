@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Sign In — InventoryPro ERP{% endblock %}
+{% block title %}Sign In — Inventra{% endblock %}
 {% block body %}
 <div class="auth-page">
   <div class="auth-card">
     <div class="brand-mark">
-      <span class="brand-icon">IP</span>
-      <span>InventoryPro ERP</span>
+      <span class="brand-icon">in</span>
+      <span>Inventra</span>
     </div>
     <h1>Welcome back</h1>
     <p class="auth-subtitle">Sign in to your isolated company workspace.</p>
@@ -27,8 +27,8 @@
       <button type="submit" class="btn btn-primary btn-block" data-loading-text="Signing in...">Sign In</button>
     </form>
 
-    <p style="text-align:center;margin:1.25rem 0 0;font-size:0.88rem;color:#64748b;">
-      New company? <a href="{% url 'register' %}">Create your SaaS workspace</a>
+    <p style="text-align:center;margin:1.25rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+      New company? <a href="{% url 'register' %}"><strong>Create your SaaS workspace</strong></a>
     </p>
   </div>
 </div>

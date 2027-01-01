@@ -253,7 +253,7 @@ SIMPLE_JWT = {
 # OpenAPI / Swagger Documentation (drf-spectacular)
 # ------------------------------------------------------------------------------
 SPECTACULAR_SETTINGS = {
-    "TITLE": "InventoryPro ERP API",
+    "TITLE": "Inventra API",
     "DESCRIPTION": (
         "Commercial-grade Multi-Tenant SaaS ERP platform with separate MySQL "
         "databases per company. Authenticate using JWT tokens scoped to a "

@@ -172,7 +172,7 @@ class Command(BaseCommand):
 
         # 5. Platform Announcement & Support Ticket
         PlatformAnnouncement.objects.using("default").get_or_create(
-            title="Welcome to InventoryPro ERP Demo",
+            title="Welcome to Inventra Demo",
             defaults={
                 "message": "Explore all modules using the pre-loaded Demo Industrial Supplies workspace.",
                 "severity": PlatformAnnouncement.Severity.INFO,

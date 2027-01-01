@@ -203,6 +203,11 @@ def company_dashboard_view(request):
         messages.warning(request, "No active company workspace selected.")
         return redirect("login")
 
+    from apps.analytics.services import (
+        get_inventory_analytics,
+        get_purchase_analytics,
+        get_sales_analytics,
+    )
     from apps.inventory.models import Product, StockMovement
     from apps.inventory.services import get_inventory_valuation, get_low_stock_products
     from apps.warehouses.models import Warehouse
@@ -214,6 +219,39 @@ def company_dashboard_view(request):
     valuation = get_inventory_valuation()
     low_stock_count = get_low_stock_products().count()
     recent_movements = StockMovement.objects.select_related("product", "warehouse").all()[:8]
+
+    sales_analytics = get_sales_analytics()
+    purchase_analytics = get_purchase_analytics()
+    inv_analytics = get_inventory_analytics()
+
+    # Build top 4 category/warehouse slices with percentage share for the donut chart
+    mix_source = inv_analytics.get("by_category") or inv_analytics.get("by_warehouse") or []
+    mix_title = "Inventory by Category" if inv_analytics.get("by_category") else "Inventory by Warehouse"
+    mix_palette = ["#176d63", "#2aa39a", "#62c4bc", "#bcece8"]
+    mix_total = sum(item["value"] for item in mix_source)
+    mix_slices = []
+    if mix_total > 0:
+        top_items = mix_source[:3]
+        remainder = sum(item["value"] for item in mix_source[3:])
+        if remainder > 0:
+            top_items.append({"label": "Others", "value": round(remainder, 2)})
+        for idx, item in enumerate(top_items):
+            pct = round((item["value"] / mix_total) * 100, 1)
+            mix_slices.append(
+                {
+                    "label": item["label"],
+                    "value": round(item["value"], 2),
+                    "pct": pct,
+                    "color": mix_palette[idx % len(mix_palette)],
+                }
+            )
+
+    dashboard_charts = {
+        "sales_series": sales_analytics.get("daily", []),
+        "sales_monthly": sales_analytics.get("monthly", []),
+        "mix_slices": mix_slices,
+        "currency": company.currency,
+    }
 
     context = {
         "active_nav": "dashboard",
@@ -228,6 +266,14 @@ def company_dashboard_view(request):
         "warehouse_count": Warehouse.objects.filter(is_active=True).count(),
         "inventory_value": valuation["total_value"],
         "low_stock_count": low_stock_count,
+        "total_sales_revenue": f"{sales_analytics['total_revenue']:,.2f}",
+        "total_purchase_spend": f"{purchase_analytics['total_spend']:,.2f}",
+        "sales_order_count": sales_analytics["order_count"],
+        "purchase_order_count": purchase_analytics["order_count"],
+        "revenue_growth_pct": sales_analytics["revenue_trend_growth_pct"],
+        "mix_title": mix_title,
+        "mix_slices": mix_slices,
+        "dashboard_charts": dashboard_charts,
         "recent_movements": recent_movements,
         "company_settings": company_settings,
         "audit_logs": audit_logs,

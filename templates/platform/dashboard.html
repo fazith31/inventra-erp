@@ -1,19 +1,25 @@
 {% extends "base.html" %}
-{% block title %}SaaS Super Admin — InventoryPro ERP{% endblock %}
+{% block title %}SaaS Super Admin — Inventra{% endblock %}
 {% block body %}
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="brand-mark"><span class="brand-icon">IP</span><span>Platform Admin</span></div>
+    <div class="sidebar-brand-row">
+      <div class="brand-mark"><span class="brand-icon">in</span><span>Inventra Admin</span></div>
+    </div>
     <div class="nav-section">Central Platform</div>
     <a class="nav-link active" href="{% url 'platform-dashboard' %}">Overview &amp; Revenue</a>
     <a class="nav-link" href="/admin/">Django Central Admin</a>
-    <a class="nav-link" href="/api/docs/" target="_blank">REST API Docs</a>
+    <a class="nav-link" href="/api/docs/" target="_blank" rel="noopener">REST API Docs</a>
   </aside>
   <div class="main-area">
     <header class="topbar">
-      <div class="topbar-left"><strong>InventoryPro SaaS Control Plane</strong><span class="badge badge-warning">Super Admin</span></div>
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">&#9776;</button>
+        <strong>Inventra SaaS Control Plane</strong>
+        <span class="badge badge-warning">Super Admin</span>
+      </div>
       <div class="topbar-right">
-        <span style="font-size:0.85rem;color:#475569;">{{ request.user.email }}</span>
+        <span style="font-size:0.85rem;color:var(--text-muted);">{{ request.user.email }}</span>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">Sign Out</button></form>
       </div>
     </header>
@@ -39,7 +45,7 @@
               {% for c in companies %}
                 <tr>
                   <td><code>#{{ c.tenant_code }}</code></td>
-                  <td><strong>{{ c.name }}</strong><br><span style="font-size:0.76rem;color:#64748b;">{{ c.email }}</span></td>
+                  <td><strong>{{ c.name }}</strong><br><span style="font-size:0.76rem;color:var(--text-muted);">{{ c.email }}</span></td>
                   <td><code>{{ c.tenant_database.db_name|default:"—" }}</code></td>
                   <td><span class="badge {% if c.status == 'active' %}badge-success{% else %}badge-danger{% endif %}">{{ c.status|title }}</span></td>
                   <td>{{ c.member_count }}</td>

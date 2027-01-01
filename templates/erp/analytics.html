@@ -40,8 +40,8 @@
     data: {
       labels: analyticsData.sales.daily.map(d => d.label),
       datasets: [
-        { label: "Sales", data: analyticsData.sales.daily.map(d => d.value), borderColor: "#2563eb", tension: 0.25 },
-        { label: "7D Avg", data: analyticsData.sales.daily.map(d => d.moving_avg), borderColor: "#059669", borderDash: [4,4], tension: 0.25 }
+        { label: "Sales", data: analyticsData.sales.daily.map(d => d.value), borderColor: "#1f5951", backgroundColor: "rgba(31,89,81,0.12)", fill: true, tension: 0.3 },
+        { label: "7D Avg", data: analyticsData.sales.daily.map(d => d.moving_avg), borderColor: "#2aa39a", borderDash: [4,4], tension: 0.3 }
       ]
     },
     options: { responsive: true }
@@ -50,7 +50,7 @@
     type: "doughnut",
     data: {
       labels: analyticsData.inventory.by_warehouse.map(d => d.label),
-      datasets: [{ data: analyticsData.inventory.by_warehouse.map(d => d.value), backgroundColor: ["#2563eb","#4f46e5","#059669","#d97706","#dc2626"] }]
+      datasets: [{ data: analyticsData.inventory.by_warehouse.map(d => d.value), backgroundColor: ["#176d63","#2aa39a","#62c4bc","#bcece8","#856822"] }]
     },
     options: { responsive: true }
   });
@@ -58,7 +58,7 @@
     type: "bar",
     data: {
       labels: analyticsData.purchases.monthly.map(d => d.label),
-      datasets: [{ label: "Purchases", data: analyticsData.purchases.monthly.map(d => d.value), backgroundColor: "#4f46e5" }]
+      datasets: [{ label: "Purchases", data: analyticsData.purchases.monthly.map(d => d.value), backgroundColor: "#1f5951", borderRadius: 6 }]
     },
     options: { responsive: true }
   });
@@ -66,7 +66,7 @@
     type: "bar",
     data: {
       labels: analyticsData.movements.by_type.map(d => d.label),
-      datasets: [{ label: "Volume", data: analyticsData.movements.by_type.map(d => d.value), backgroundColor: "#059669" }]
+      datasets: [{ label: "Volume", data: analyticsData.movements.by_type.map(d => d.value), backgroundColor: "#2aa39a", borderRadius: 6 }]
     },
     options: { responsive: true, indexAxis: "y" }
   });
