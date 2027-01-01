@@ -1,0 +1,25 @@
+# ==============================================================================
+# InventoryPro ERP — Phase 1 Dependencies (SaaS Foundation)
+# Additional phase dependencies (Pandas, NumPy, Celery, Redis, Razorpay,
+# ReportLab/WeasyPrint, openpyxl) will be enabled in their respective phases.
+# ==============================================================================
+
+Django>=5.1,<6.0
+djangorestframework>=3.15,<4.0
+djangorestframework-simplejwt>=5.3,<6.0
+drf-spectacular>=0.27,<1.0
+django-filter>=24.3,<26.0
+# Pure-Python MySQL driver works seamlessly on Windows (including Smart App Control)
+# and Linux; install `mysqlclient` optionally on Linux production servers for C speed.
+PyMySQL>=1.1.1,<2.0
+python-decouple>=3.8,<4.0
+cryptography>=43.0
+argon2-cffi>=23.1
+Pillow>=10.4
+openpyxl>=3.1.5,<4.0
+reportlab>=4.2,<5.0
+pandas>=2.2
+numpy>=2.0
+celery>=5.4,<6.0
+redis>=5.0,<6.0
+razorpay>=1.4,<2.0

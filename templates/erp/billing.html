@@ -1,0 +1,65 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Billing &amp; Subscription — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Subscription &amp; Billing</h1><p>Manage your SaaS plan via Razorpay and contact platform support.</p></div>
+  {% if subscription %}<span class="badge badge-success">{{ subscription.plan.name }} ({{ subscription.get_status_display }})</span>{% endif %}
+</div>
+<section class="kpi-grid">
+  {% for plan in plans %}
+    <div class="kpi-card">
+      <div class="kpi-label">{{ plan.name }}</div>
+      <div class="kpi-value">{{ plan.currency }} {{ plan.monthly_price }}<span style="font-size:0.85rem;color:#64748b;">/mo</span></div>
+      <div class="kpi-meta">{{ plan.description }}</div>
+      <div style="font-size:0.8rem;margin:0.65rem 0;color:#475569;">
+        Users: {% if plan.max_employees == 0 %}Unlimited{% else %}{{ plan.max_employees }}{% endif %} &middot;
+        Warehouses: {% if plan.max_warehouses == 0 %}Unlimited{% else %}{{ plan.max_warehouses }}{% endif %}<br>
+        Manufacturing: {% if plan.has_manufacturing %}Yes{% else %}No{% endif %} &middot;
+        Analytics: {% if plan.has_advanced_analytics %}Yes{% else %}Basic{% endif %}
+      </div>
+      <form method="post" style="display:flex;gap:0.4rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="start_checkout">
+        <input type="hidden" name="plan_code" value="{{ plan.code }}">
+        <select name="billing_cycle" style="padding:0.35rem;border:1px solid #e2e8f0;border-radius:6px;font-size:0.82rem;">
+          <option value="monthly">Monthly</option>
+          <option value="annual">Annual</option>
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">Select Plan</button>
+      </form>
+    </div>
+  {% empty %}
+    <div class="card"><div style="padding:1.25rem;">Run <code>python manage.py seed_plans</code> to load Starter, Business, and Enterprise plans.</div></div>
+  {% endfor %}
+</section>
+<div class="two-col">
+  <div class="card">
+    <div class="card-header"><h2>Payment History</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order ID</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+            <tr><td><code>{{ p.razorpay_order_id }}</code></td><td>{{ p.plan.name|default:"—" }}</td><td>{{ p.currency }} {{ p.amount }}</td><td><span class="badge badge-info">{{ p.get_status_display }}</span></td><td>{{ p.created_at|date:"Y-m-d" }}</td></tr>
+          {% empty %}
+            <tr><td colspan="5">No payment records yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Raise Support Ticket</h2></div>
+    <div style="padding:1.25rem;">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="submit_ticket">
+        <div class="form-group"><label>Subject *</label><input name="subject" required></div>
+        <div class="form-group"><label>Priority</label><select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+        <div class="form-group"><label>Description *</label><textarea name="description" rows="2" required></textarea></div>
+        <button class="btn btn-primary btn-sm">Submit Ticket</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

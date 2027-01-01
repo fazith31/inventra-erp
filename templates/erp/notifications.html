@@ -1,0 +1,36 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Notifications — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Notifications &amp; Announcements</h1><p>Low-stock alerts, order updates, billing reminders, and platform notices.</p></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="mark_all"><button class="btn btn-outline btn-sm">Mark All Read</button></form>
+</div>
+{% for a in announcements %}
+  <div class="alert alert-{{ a.severity|default:'info' }}"><strong>{{ a.title }}:</strong> {{ a.message }}</div>
+{% endfor %}
+<div class="card">
+  <div class="card-header"><h2>Tenant Notifications</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Category</th><th>Message</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for n in notifications %}
+          <tr>
+            <td><span class="badge badge-info">{{ n.get_category_display }}</span></td>
+            <td><strong>{{ n.title }}</strong><br><span style="font-size:0.82rem;color:#475569;">{{ n.message }}</span></td>
+            <td>{% if n.is_read %}Read{% else %}<span class="badge badge-warning">Unread</span>{% endif %}</td>
+            <td>{{ n.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              {% if not n.is_read %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="notification_id" value="{{ n.id }}"><button class="btn btn-outline btn-sm">Mark Read</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">You're all caught up!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

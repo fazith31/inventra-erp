@@ -1,0 +1,74 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Business Analytics — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Business Analytics</h1><p>Deterministic Pandas &amp; NumPy analytics powered by live tenant data (no ML/DL).</p></div>
+  <form method="get" style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+    <input type="date" name="start_date" value="{{ filters.start_date }}" style="padding:0.35rem;border:1px solid #e2e8f0;border-radius:6px;">
+    <input type="date" name="end_date" value="{{ filters.end_date }}" style="padding:0.35rem;border:1px solid #e2e8f0;border-radius:6px;">
+    <select name="warehouse" style="padding:0.35rem;border:1px solid #e2e8f0;border-radius:6px;">
+      <option value="">All Warehouses</option>
+      {% for w in warehouses %}<option value="{{ w.id }}" {% if filters.warehouse == w.id|stringformat:"s" %}selected{% endif %}>{{ w.code }}</option>{% endfor %}
+    </select>
+    <select name="category" style="padding:0.35rem;border:1px solid #e2e8f0;border-radius:6px;">
+      <option value="">All Categories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+  </form>
+</div>
+<section class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Sales Revenue</div><div class="kpi-value">{{ active_company.currency }} {{ dashboard.kpis.total_sales_revenue }}</div><div class="kpi-meta">MoM growth: {{ dashboard.kpis.revenue_growth_pct }}%</div></div>
+  <div class="kpi-card"><div class="kpi-label">Purchase Spend</div><div class="kpi-value">{{ active_company.currency }} {{ dashboard.kpis.total_purchase_spend }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Inventory Value</div><div class="kpi-value">{{ active_company.currency }} {{ dashboard.kpis.inventory_value }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Manufacturing Yield</div><div class="kpi-value">{{ dashboard.kpis.manufacturing_yield_pct }}%</div></div>
+</section>
+<div class="two-col">
+  <div class="card"><div class="card-header"><h2>Sales Trend (Daily &amp; 7-Day Avg)</h2></div><div style="padding:1rem;"><canvas id="salesChart" height="170"></canvas></div></div>
+  <div class="card"><div class="card-header"><h2>Inventory Value by Warehouse</h2></div><div style="padding:1rem;"><canvas id="invChart" height="170"></canvas></div></div>
+</div>
+<div class="two-col">
+  <div class="card"><div class="card-header"><h2>Monthly Purchases</h2></div><div style="padding:1rem;"><canvas id="purchaseChart" height="170"></canvas></div></div>
+  <div class="card"><div class="card-header"><h2>Stock Movements by Type</h2></div><div style="padding:1rem;"><canvas id="movChart" height="170"></canvas></div></div>
+</div>
+{{ dashboard|json_script:"analytics-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const analyticsData = JSON.parse(document.getElementById("analytics-data").textContent);
+  new Chart(document.getElementById("salesChart"), {
+    type: "line",
+    data: {
+      labels: analyticsData.sales.daily.map(d => d.label),
+      datasets: [
+        { label: "Sales", data: analyticsData.sales.daily.map(d => d.value), borderColor: "#2563eb", tension: 0.25 },
+        { label: "7D Avg", data: analyticsData.sales.daily.map(d => d.moving_avg), borderColor: "#059669", borderDash: [4,4], tension: 0.25 }
+      ]
+    },
+    options: { responsive: true }
+  });
+  new Chart(document.getElementById("invChart"), {
+    type: "doughnut",
+    data: {
+      labels: analyticsData.inventory.by_warehouse.map(d => d.label),
+      datasets: [{ data: analyticsData.inventory.by_warehouse.map(d => d.value), backgroundColor: ["#2563eb","#4f46e5","#059669","#d97706","#dc2626"] }]
+    },
+    options: { responsive: true }
+  });
+  new Chart(document.getElementById("purchaseChart"), {
+    type: "bar",
+    data: {
+      labels: analyticsData.purchases.monthly.map(d => d.label),
+      datasets: [{ label: "Purchases", data: analyticsData.purchases.monthly.map(d => d.value), backgroundColor: "#4f46e5" }]
+    },
+    options: { responsive: true }
+  });
+  new Chart(document.getElementById("movChart"), {
+    type: "bar",
+    data: {
+      labels: analyticsData.movements.by_type.map(d => d.label),
+      datasets: [{ label: "Volume", data: analyticsData.movements.by_type.map(d => d.value), backgroundColor: "#059669" }]
+    },
+    options: { responsive: true, indexAxis: "y" }
+  });
+</script>
+{% endblock %}

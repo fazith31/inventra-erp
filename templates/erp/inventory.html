@@ -1,0 +1,161 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Inventory Ledger — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div>
+    <h1>Inventory &amp; Append-Only Stock Ledger</h1>
+    <p>Atomic row-locked transactions with weighted average cost valuation.</p>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Inventory Value</div>
+    <div class="kpi-value">{{ active_company.currency }} {{ valuation.total_value }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total On-Hand</div>
+    <div class="kpi-value">{{ valuation.total_on_hand|floatformat:2 }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Reserved Units</div>
+    <div class="kpi-value">{{ valuation.total_reserved|floatformat:2 }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">In-Transit Units</div>
+    <div class="kpi-value">{{ valuation.total_in_transit|floatformat:2 }}</div>
+  </div>
+</section>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header"><h2>Opening Stock / Adjustment</h2></div>
+    <div style="padding:1.25rem;">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="adjust_stock">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Product *</label>
+            <select name="product" required>
+              {% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Warehouse *</label>
+            <select name="warehouse" required>
+              {% for w in warehouses %}<option value="{{ w.id }}">{{ w.code }} — {{ w.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantity Delta (+ / -) *</label>
+            <input type="number" step="0.0001" name="quantity_delta" required placeholder="100 or -5">
+          </div>
+          <div class="form-group">
+            <label>Reason *</label>
+            <select name="reason">
+              <option value="opening">Opening Stock</option>
+              <option value="found">Found Stock</option>
+              <option value="damaged">Damaged</option>
+              <option value="lost">Shrinkage / Lost</option>
+              <option value="correction">Data Correction</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Notes</label>
+            <input name="notes" placeholder="Optional reference note">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Apply Stock Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Physical Stock Reconciliation</h2></div>
+    <div style="padding:1.25rem;">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reconcile_stock">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Product *</label>
+            <select name="product" required>
+              {% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Warehouse *</label>
+            <select name="warehouse" required>
+              {% for w in warehouses %}<option value="{{ w.id }}">{{ w.code }} — {{ w.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Counted Physical Qty *</label>
+            <input type="number" step="0.0001" min="0" name="counted_quantity" required>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input name="notes" placeholder="Cycle count ref">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-outline btn-sm">Reconcile Balance</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Current Warehouse Balances</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>SKU</th><th>Warehouse</th><th>On Hand</th><th>Reserved</th><th>Available</th><th>In Transit</th><th>Avg Cost</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        {% for b in balances %}
+          <tr>
+            <td><code>{{ b.product.sku }}</code></td>
+            <td>{{ b.warehouse.code }}</td>
+            <td><strong>{{ b.quantity_on_hand|floatformat:2 }}</strong></td>
+            <td>{{ b.quantity_reserved|floatformat:2 }}</td>
+            <td>{{ b.available_quantity|floatformat:2 }}</td>
+            <td>{{ b.quantity_in_transit|floatformat:2 }}</td>
+            <td>{{ b.average_unit_cost|floatformat:2 }}</td>
+            <td>{{ active_company.currency }} {{ b.inventory_value }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">No stock balances recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Recent Append-Only Stock Movements</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Ledger #</th><th>Type</th><th>SKU</th><th>Warehouse</th><th>Delta</th><th>Balance After</th><th>Ref</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        {% for m in movements %}
+          <tr>
+            <td><code>{{ m.movement_number }}</code></td>
+            <td><span class="badge badge-info">{{ m.get_movement_type_display }}</span></td>
+            <td><code>{{ m.product.sku }}</code></td>
+            <td>{{ m.warehouse.code }}</td>
+            <td>{{ m.quantity_delta|floatformat:2 }}</td>
+            <td><strong>{{ m.balance_after|floatformat:2 }}</strong></td>
+            <td>{{ m.reference_number|default:"—" }}</td>
+            <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">No movements recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

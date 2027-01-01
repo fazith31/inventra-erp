@@ -1,0 +1,16 @@
+[Unit]
+Description=InventoryPro ERP Celery Worker
+After=network.target redis-server.service mysql.service
+
+[Service]
+User=inventorypro
+Group=inventorypro
+WorkingDirectory=/srv/inventorypro
+EnvironmentFile=/srv/inventorypro/.env
+Environment=DJANGO_ENV=production
+ExecStart=/srv/inventorypro/venv/bin/celery -A config worker -l info --concurrency=4
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

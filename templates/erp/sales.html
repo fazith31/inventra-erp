@@ -1,0 +1,74 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Sales Orders — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Sales Orders &amp; Shipments</h1><p>Stock is reserved on confirm, deducted on dispatch, and released on cancellation.</p></div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Create Sales Order (Draft)</h2></div>
+  <div style="padding:1.25rem;">
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_so">
+      <div class="form-grid">
+        <div class="form-group"><label>Customer *</label><select name="customer" required>{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Warehouse *</label><select name="warehouse" required>{% for w in warehouses %}<option value="{{ w.id }}">{{ w.code }} — {{ w.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Product *</label><select name="product" required>{% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Quantity *</label><input type="number" step="0.0001" min="0.0001" name="quantity" required></div>
+        <div class="form-group"><label>Unit Price (blank = default)</label><input type="number" step="0.01" min="0" name="unit_price"></div>
+        <div class="form-group"><label>Notes</label><input name="notes"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Draft Sales Order</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Sales Orders</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>SO #</th><th>Customer</th><th>Warehouse</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for so in orders %}
+          <tr>
+            <td><code>{{ so.so_number }}</code></td>
+            <td>{{ so.customer.name }}</td>
+            <td>{{ so.warehouse.code }}</td>
+            <td>{{ active_company.currency }} {{ so.grand_total }}</td>
+            <td><span class="badge badge-info">{{ so.get_status_display }}</span></td>
+            <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+              {% if so.status == 'draft' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm_so"><input type="hidden" name="so_id" value="{{ so.id }}"><button class="btn btn-primary btn-sm">Confirm &amp; Reserve</button></form>
+              {% elif so.status == 'confirmed' or so.status == 'processing' or so.status == 'partially_dispatched' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="dispatch_all"><input type="hidden" name="so_id" value="{{ so.id }}"><button class="btn btn-primary btn-sm">Dispatch All</button></form>
+                <form method="post" style="display:flex;gap:0.25rem;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="dispatch_partial">
+                  <input type="hidden" name="so_id" value="{{ so.id }}">
+                  <input type="number" step="0.01" min="0.01" name="dispatch_quantity" placeholder="Qty" style="width:58px;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;" required>
+                  <button class="btn btn-outline btn-sm">Partial Ship</button>
+                </form>
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel_so"><input type="hidden" name="so_id" value="{{ so.id }}"><button class="btn btn-outline btn-sm">Cancel</button></form>
+              {% endif %}
+              {% if so.status == 'partially_dispatched' or so.status == 'dispatched' %}
+                <form method="post" style="display:flex;gap:0.25rem;align-items:center;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="sales_return">
+                  <input type="hidden" name="so_id" value="{{ so.id }}">
+                  <input type="number" step="0.01" min="0.01" name="return_quantity" placeholder="Ret" style="width:55px;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;" required>
+                  <label style="font-size:0.72rem;display:flex;align-items:center;gap:0.2rem;margin:0;"><input type="checkbox" name="restock" checked style="width:auto;">Restock</label>
+                  <button class="btn btn-outline btn-sm">Return</button>
+                </form>
+              {% endif %}
+              {% if so.status != 'cancelled' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="generate_invoice"><input type="hidden" name="so_id" value="{{ so.id }}"><button class="btn btn-outline btn-sm">Invoice</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No sales orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

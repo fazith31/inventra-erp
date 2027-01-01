@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block body %}
+<div style="max-width:820px;margin:2rem auto;background:#fff;padding:2.5rem;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #2563eb;padding-bottom:1rem;margin-bottom:1.5rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.6rem;">{{ invoice.company_snapshot.name|default:"InventoryPro ERP" }}</h1>
+      <div style="font-size:0.86rem;color:#475569;">{{ invoice.company_snapshot.address }}</div>
+      <div style="font-size:0.86rem;color:#475569;">Tax ID: {{ invoice.company_snapshot.tax_registration|default:"—" }}</div>
+    </div>
+    <div style="text-align:right;font-size:0.88rem;">
+      <strong style="font-size:1.1rem;">TAX INVOICE</strong><br>
+      #{{ invoice.invoice_number }}<br>
+      Date: {{ invoice.invoice_date }}<br>
+      Due: {{ invoice.due_date|default:"—" }}
+    </div>
+  </div>
+  <div style="margin-bottom:1.5rem;font-size:0.9rem;">
+    <strong>Bill To:</strong> {{ invoice.customer_snapshot.name }}
+    {% if invoice.customer_snapshot.company_name %} — {{ invoice.customer_snapshot.company_name }}{% endif %}<br>
+    {{ invoice.customer_snapshot.billing_address }}
+  </div>
+  <table>
+    <thead><tr><th>SKU</th><th>Item</th><th>Qty</th><th>Price</th><th>Tax %</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for it in invoice.items.all %}
+        <tr><td><code>{{ it.product_sku }}</code></td><td>{{ it.product_name }}</td><td>{{ it.quantity|floatformat:2 }}</td><td>{{ invoice.currency }} {{ it.unit_price }}</td><td>{{ it.tax_percentage }}%</td><td>{{ invoice.currency }} {{ it.line_total }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="text-align:right;margin-top:1.25rem;font-size:0.95rem;">
+    <div>Subtotal: {{ invoice.currency }} {{ invoice.subtotal }}</div>
+    <div>Discount: - {{ invoice.currency }} {{ invoice.discount_total }}</div>
+    <div>Tax: {{ invoice.currency }} {{ invoice.tax_total }}</div>
+    <div style="font-size:1.2rem;font-weight:700;margin-top:0.35rem;">Grand Total: {{ invoice.currency }} {{ invoice.grand_total }}</div>
+    <div>Paid: {{ invoice.currency }} {{ invoice.amount_paid }} &middot; <strong>Balance Due: {{ invoice.currency }} {{ invoice.balance_due }}</strong></div>
+  </div>
+  <div style="margin-top:2rem;display:flex;gap:0.5rem;">
+    <button onclick="window.print()" class="btn btn-primary btn-sm">Print</button>
+    <a class="btn btn-outline btn-sm" href="{% url 'invoice-pdf' invoice.id %}" target="_blank">Download PDF</a>
+    <a class="btn btn-outline btn-sm" href="{% url 'invoices-page' %}">Back to Invoices</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+[Unit]
+Description=InventoryPro ERP Celery Beat Scheduler
+After=network.target redis-server.service
+
+[Service]
+User=inventorypro
+Group=inventorypro
+WorkingDirectory=/srv/inventorypro
+EnvironmentFile=/srv/inventorypro/.env
+Environment=DJANGO_ENV=production
+ExecStart=/srv/inventorypro/venv/bin/celery -A config beat -l info
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

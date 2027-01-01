@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}SaaS Super Admin — InventoryPro ERP{% endblock %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-mark"><span class="brand-icon">IP</span><span>Platform Admin</span></div>
+    <div class="nav-section">Central Platform</div>
+    <a class="nav-link active" href="{% url 'platform-dashboard' %}">Overview &amp; Revenue</a>
+    <a class="nav-link" href="/admin/">Django Central Admin</a>
+    <a class="nav-link" href="/api/docs/" target="_blank">REST API Docs</a>
+  </aside>
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left"><strong>InventoryPro SaaS Control Plane</strong><span class="badge badge-warning">Super Admin</span></div>
+      <div class="topbar-right">
+        <span style="font-size:0.85rem;color:#475569;">{{ request.user.email }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">Sign Out</button></form>
+      </div>
+    </header>
+    <main class="page-content">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+      <div class="page-header">
+        <div><h1>SaaS Platform Control Plane</h1><p>Companies, MRR, plans, payments, tickets, announcements &amp; DB health (zero unrestricted access to tenant business tables).</p></div>
+      </div>
+      <section class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Companies</div><div class="kpi-value">{{ total_companies }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Active Companies</div><div class="kpi-value">{{ active_companies }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Global Users</div><div class="kpi-value">{{ total_users }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Est. MRR</div><div class="kpi-value">INR {{ mrr }}</div></div>
+      </section>
+      <div class="card">
+        <div class="card-header"><h2>Tenant Companies &amp; Databases</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Company</th><th>Database</th><th>Status</th><th>Members</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for c in companies %}
+                <tr>
+                  <td><code>#{{ c.tenant_code }}</code></td>
+                  <td><strong>{{ c.name }}</strong><br><span style="font-size:0.76rem;color:#64748b;">{{ c.email }}</span></td>
+                  <td><code>{{ c.tenant_database.db_name|default:"—" }}</code></td>
+                  <td><span class="badge {% if c.status == 'active' %}badge-success{% else %}badge-danger{% endif %}">{{ c.status|title }}</span></td>
+                  <td>{{ c.member_count }}</td>
+                  <td>
+                    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_company"><input type="hidden" name="company_id" value="{{ c.id }}"><button class="btn btn-outline btn-sm">{% if c.status == 'active' %}Suspend{% else %}Activate{% endif %}</button></form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6">No companies registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><h2>Publish Platform Announcement</h2></div>
+          <div style="padding:1.25rem;">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="post_announcement">
+              <div class="form-group"><label>Title *</label><input name="title" required></div>
+              <div class="form-group"><label>Severity</label><select name="severity"><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></div>
+              <div class="form-group"><label>Message *</label><textarea name="message" rows="2" required></textarea></div>
+              <button class="btn btn-primary btn-sm">Publish</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Support Tickets</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Company</th><th>Subject</th><th>Priority</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for t in tickets %}
+                  <tr><td>{{ t.company.name }}</td><td>{{ t.subject }}</td><td>{{ t.get_priority_display }}</td><td>{{ t.get_status_display }}</td></tr>
+                {% empty %}
+                  <tr><td colspan="4">No support tickets.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Recent Payments &amp; Audit Logs</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>IP</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in audit_logs %}
+                <tr><td><code>{{ log.action }}</code></td><td>{{ log.actor.email|default:"system" }}</td><td>{{ log.target_type }} {{ log.target_id|slice:":8" }}</td><td>{{ log.ip_address|default:"—" }}</td><td>{{ log.created_at|date:"Y-m-d H:i:s" }}</td></tr>
+              {% empty %}
+                <tr><td colspan="5">No platform events yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

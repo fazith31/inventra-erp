@@ -1,0 +1,81 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Manufacturing — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Manufacturing &amp; BOM</h1><p>Versioned Bills of Materials, material issue, partial output, wastage, and costing.</p></div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <div class="card-header"><h2>Create Bill of Materials</h2></div>
+    <div style="padding:1.25rem;">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_bom">
+        <div class="form-grid">
+          <div class="form-group"><label>BOM Name *</label><input name="name" required placeholder="Standard Assembly"></div>
+          <div class="form-group"><label>Finished Product *</label><select name="finished_product" required>{% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>{% endfor %}</select></div>
+          <div class="form-group"><label>Raw Material *</label><select name="raw_material" required>{% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>{% endfor %}</select></div>
+          <div class="form-group"><label>Raw Qty / Batch *</label><input type="number" step="0.0001" min="0.0001" name="quantity_per_batch" value="1" required></div>
+          <div class="form-group"><label>Batch Output Qty</label><input type="number" step="0.0001" min="0.0001" name="output_quantity" value="1"></div>
+          <div class="form-group"><label>Wastage Allowance %</label><input type="number" step="0.01" min="0" name="wastage_pct" value="0"></div>
+          <div class="form-group"><label>Labor Cost / Batch</label><input type="number" step="0.01" min="0" name="labor_cost" value="0"></div>
+          <div class="form-group"><label>Overhead / Batch</label><input type="number" step="0.01" min="0" name="overhead_cost" value="0"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save BOM</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Plan Production Order</h2></div>
+    <div style="padding:1.25rem;">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_order">
+        <div class="form-grid">
+          <div class="form-group full"><label>Select BOM *</label><select name="bom" required>{% for b in boms %}<option value="{{ b.id }}">{{ b.code }} — {{ b.finished_product.name }}</option>{% endfor %}</select></div>
+          <div class="form-group"><label>Raw Mat. Warehouse *</label><select name="raw_material_warehouse" required>{% for w in warehouses %}<option value="{{ w.id }}">{{ w.code }}</option>{% endfor %}</select></div>
+          <div class="form-group"><label>Finished Warehouse *</label><select name="finished_goods_warehouse" required>{% for w in warehouses %}<option value="{{ w.id }}">{{ w.code }}</option>{% endfor %}</select></div>
+          <div class="form-group full"><label>Planned Output Qty *</label><input type="number" step="0.0001" min="0.0001" name="planned_quantity" value="10" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Create Production Order</button>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Production Orders</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order #</th><th>Product / BOM</th><th>Planned / Good / Waste</th><th>Yield</th><th>Total Cost</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td><code>{{ o.order_number }}</code></td>
+            <td><strong>{{ o.finished_product.sku }}</strong><br><span style="font-size:0.75rem;color:#64748b;">{{ o.bom.code }}</span></td>
+            <td>{{ o.planned_quantity|floatformat:2 }} / {{ o.produced_quantity|floatformat:2 }} / {{ o.wastage_quantity|floatformat:2 }}</td>
+            <td>{{ o.yield_percentage }}%</td>
+            <td>{{ active_company.currency }} {{ o.total_cost }}</td>
+            <td><span class="badge badge-info">{{ o.get_status_display }}</span></td>
+            <td>
+              {% if o.status == 'planned' or o.status == 'draft' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="issue_materials"><input type="hidden" name="order_id" value="{{ o.id }}"><button class="btn btn-primary btn-sm">Issue Materials</button></form>
+              {% elif o.status == 'in_progress' or o.status == 'partially_completed' %}
+                <form method="post" style="display:flex;gap:0.25rem;flex-wrap:wrap;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="record_output">
+                  <input type="hidden" name="order_id" value="{{ o.id }}">
+                  <input type="number" step="0.01" name="good_quantity" placeholder="Good" style="width:65px;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;" required>
+                  <input type="number" step="0.01" name="wastage_quantity" placeholder="Waste" value="0" style="width:65px;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;">
+                  <button class="btn btn-outline btn-sm">Record</button>
+                </form>
+              {% else %}Done{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No production orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

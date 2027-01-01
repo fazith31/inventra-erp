@@ -1,0 +1,40 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Company Settings — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div>
+    <h1>Company Profile &amp; Settings</h1>
+    <p>Configure invoice numbering, taxes, currency, timezone, and stock policies.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Tenant Settings</h2></div>
+  <div style="padding:1.25rem;">
+    {% if settings_obj %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group"><label>Company Name</label><input name="company_name" value="{{ settings_obj.company_name }}" required></div>
+          <div class="form-group"><label>Legal Name</label><input name="legal_name" value="{{ settings_obj.legal_name }}"></div>
+          <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ settings_obj.email }}"></div>
+          <div class="form-group"><label>Phone</label><input name="phone" value="{{ settings_obj.phone }}"></div>
+          <div class="form-group"><label>Tax / GST Registration</label><input name="tax_registration" value="{{ settings_obj.tax_registration }}"></div>
+          <div class="form-group"><label>Currency</label><input name="currency" value="{{ settings_obj.currency }}"></div>
+          <div class="form-group"><label>Timezone</label><input name="timezone" value="{{ settings_obj.timezone }}"></div>
+          <div class="form-group"><label>Invoice Prefix</label><input name="invoice_prefix" value="{{ settings_obj.invoice_prefix }}"></div>
+          <div class="form-group"><label>Default Tax Rate (%)</label><input type="number" step="0.01" name="default_tax_rate" value="{{ settings_obj.default_tax_rate }}"></div>
+          <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;padding-top:1.4rem;">
+            <input type="checkbox" id="allow_negative_stock" name="allow_negative_stock" {% if settings_obj.allow_negative_stock %}checked{% endif %} style="width:auto;">
+            <label for="allow_negative_stock" style="margin:0;">Allow negative inventory balances</label>
+          </div>
+          <div class="form-group full"><label>Business Address</label><textarea name="address" rows="2">{{ settings_obj.address }}</textarea></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+    {% else %}
+      <p>No company settings record found.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

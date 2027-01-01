@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-mark">
+      <span class="brand-icon">IP</span>
+      <span>InventoryPro</span>
+    </div>
+    <div class="nav-section">Workspace</div>
+    <a class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Overview</a>
+    <a class="nav-link {% if active_nav == 'products' %}active{% endif %}" href="{% url 'products-page' %}">Products &amp; Catalog</a>
+    <a class="nav-link {% if active_nav == 'warehouses' %}active{% endif %}" href="{% url 'warehouses-page' %}">Warehouses</a>
+    <a class="nav-link {% if active_nav == 'inventory' %}active{% endif %}" href="{% url 'inventory-page' %}">Inventory Ledger</a>
+    <a class="nav-link {% if active_nav == 'transfers' %}active{% endif %}" href="{% url 'transfers-page' %}">Stock Transfers</a>
+
+    <div class="nav-section">Operations</div>
+    <a class="nav-link {% if active_nav == 'suppliers' %}active{% endif %}" href="{% url 'suppliers-page' %}">Suppliers</a>
+    <a class="nav-link {% if active_nav == 'purchases' %}active{% endif %}" href="{% url 'purchases-page' %}">Purchase Orders</a>
+    <a class="nav-link {% if active_nav == 'customers' %}active{% endif %}" href="{% url 'customers-page' %}">Customers</a>
+    <a class="nav-link {% if active_nav == 'sales' %}active{% endif %}" href="{% url 'sales-page' %}">Sales Orders</a>
+    <a class="nav-link {% if active_nav == 'invoices' %}active{% endif %}" href="{% url 'invoices-page' %}">Invoices</a>
+    <a class="nav-link {% if active_nav == 'settings' %}active{% endif %}" href="{% url 'settings-page' %}">Company Settings</a>
+
+    <div class="nav-section">Insights &amp; Prod</div>
+    <a class="nav-link {% if active_nav == 'manufacturing' %}active{% endif %}" href="{% url 'manufacturing-page' %}">Manufacturing (BOM)</a>
+    <a class="nav-link {% if active_nav == 'analytics' %}active{% endif %}" href="{% url 'analytics-page' %}">Business Analytics</a>
+    <a class="nav-link {% if active_nav == 'reports' %}active{% endif %}" href="{% url 'reports-page' %}">Reports &amp; Exports</a>
+
+    <div class="nav-section">Account</div>
+    <a class="nav-link {% if active_nav == 'employees' %}active{% endif %}" href="{% url 'employees-page' %}">Employees &amp; Roles</a>
+    <a class="nav-link {% if active_nav == 'billing' %}active{% endif %}" href="{% url 'billing-page' %}">Billing &amp; Plan</a>
+    <a class="nav-link {% if active_nav == 'notifications' %}active{% endif %}" href="{% url 'notifications-page' %}">Notifications</a>
+
+    <div class="nav-section">Developer</div>
+    <a class="nav-link" href="/api/docs/" target="_blank">REST API Docs</a>
+    {% if request.user.is_superuser %}
+      <a class="nav-link" href="{% url 'platform-dashboard' %}">SaaS Super Admin</a>
+    {% endif %}
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong>{{ active_company.name }}</strong>
+        <span class="badge badge-info">Tenant #{{ active_company.tenant_code }}</span>
+      </div>
+      <div class="topbar-right">
+        {% if user_memberships|length > 1 %}
+          <form method="post" action="{% url 'switch-company' %}" style="display:flex;gap:0.4rem;align-items:center;">
+            {% csrf_token %}
+            <select name="company_id" onchange="this.form.submit()" style="padding:0.35rem 0.6rem;border-radius:6px;border:1px solid #e2e8f0;font-size:0.84rem;">
+              {% for m in user_memberships %}
+                <option value="{{ m.company.id }}" {% if m.company.id == active_company.id %}selected{% endif %}>{{ m.company.name }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        {% endif %}
+        <span style="font-size:0.85rem;color:#475569;">{{ request.user.full_name }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="page-content">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+      {% block erp_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

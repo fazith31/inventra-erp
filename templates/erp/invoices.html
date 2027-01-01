@@ -1,0 +1,42 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Invoices — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Invoices</h1><p>Preview, print, download PDF invoices, and record customer payments.</p></div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Invoice History</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Invoice #</th><th>Customer</th><th>Date / Due</th><th>Total</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for inv in invoices %}
+          <tr>
+            <td><code>{{ inv.invoice_number }}</code></td>
+            <td>{{ inv.customer.name }}</td>
+            <td>{{ inv.invoice_date }} / {{ inv.due_date|default:"—" }}</td>
+            <td>{{ inv.currency }} {{ inv.grand_total }}</td>
+            <td><strong>{{ inv.currency }} {{ inv.balance_due }}</strong></td>
+            <td><span class="badge {% if inv.payment_status == 'paid' %}badge-success{% else %}badge-warning{% endif %}">{{ inv.get_payment_status_display }}</span></td>
+            <td style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+              <a class="btn btn-outline btn-sm" href="{% url 'invoice-preview' inv.id %}">Preview</a>
+              <a class="btn btn-primary btn-sm" href="{% url 'invoice-pdf' inv.id %}" target="_blank">PDF</a>
+              {% if inv.balance_due > 0 and inv.payment_status != 'cancelled' %}
+                <form method="post" style="display:flex;gap:0.25rem;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="record_payment">
+                  <input type="hidden" name="invoice_id" value="{{ inv.id }}">
+                  <input type="number" step="0.01" name="amount" placeholder="Pay" style="width:80px;padding:0.28rem;border:1px solid #e2e8f0;border-radius:6px;" required>
+                  <button class="btn btn-outline btn-sm">Pay</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No invoices generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

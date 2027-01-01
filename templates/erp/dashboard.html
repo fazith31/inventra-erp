@@ -1,0 +1,108 @@
+{% extends "erp/_layout.html" %}
+{% block title %}{{ company.name }} — InventoryPro ERP{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div>
+    <h1>Company ERP Dashboard</h1>
+    <p>All metrics and ledger activity are queried strictly from your isolated tenant database.</p>
+  </div>
+  <span class="badge badge-success">Isolation Active: {{ tenant_db_status|title }}</span>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Active Products</div>
+    <div class="kpi-value">{{ product_count }}</div>
+    <div class="kpi-meta"><a href="{% url 'products-page' %}">Manage catalog &rarr;</a></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Warehouses</div>
+    <div class="kpi-value">{{ warehouse_count }}</div>
+    <div class="kpi-meta"><a href="{% url 'warehouses-page' %}">View locations &rarr;</a></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Inventory Value</div>
+    <div class="kpi-value">{{ company.currency }} {{ inventory_value }}</div>
+    <div class="kpi-meta">Weighted avg cost</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Low-Stock Alerts</div>
+    <div class="kpi-value">{{ low_stock_count }}</div>
+    <div class="kpi-meta"><a href="{% url 'inventory-page' %}">Review stock &rarr;</a></div>
+  </div>
+</section>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Stock Movements</h2>
+      <a class="btn btn-outline btn-sm" href="{% url 'inventory-page' %}">Full Ledger</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Ledger #</th><th>Type</th><th>SKU</th><th>Delta</th><th>Balance</th></tr>
+        </thead>
+        <tbody>
+          {% for m in recent_movements %}
+            <tr>
+              <td><code>{{ m.movement_number }}</code></td>
+              <td><span class="badge badge-info">{{ m.get_movement_type_display }}</span></td>
+              <td><code>{{ m.product.sku }}</code></td>
+              <td>{{ m.quantity_delta|floatformat:2 }}</td>
+              <td><strong>{{ m.balance_after|floatformat:2 }}</strong></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">No stock movements yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Employees &amp; Roles</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Role</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for emp in employees %}
+            <tr>
+              <td><strong>{{ emp.full_name }}</strong><br><span style="font-size:0.78rem;color:#64748b;">{{ emp.email }}</span></td>
+              <td>{{ emp.role.name }}</td>
+              <td>{% if emp.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-danger">Inactive</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No employees found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Recent Tenant Audit Activity</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Action</th><th>Actor</th><th>Resource</th><th>Timestamp</th></tr>
+      </thead>
+      <tbody>
+        {% for log in audit_logs %}
+          <tr>
+            <td><code>{{ log.action }}</code></td>
+            <td>{{ log.actor_email|default:"system" }}</td>
+            <td>{{ log.resource_type }}</td>
+            <td>{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No audit events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

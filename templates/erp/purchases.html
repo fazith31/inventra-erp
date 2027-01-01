@@ -1,0 +1,80 @@
+{% extends "erp/_layout.html" %}
+{% block title %}Purchases — {{ active_company.name }}{% endblock %}
+{% block erp_content %}
+<div class="page-header">
+  <div><h1>Purchase Orders &amp; Goods Receipts</h1><p>POs never increase stock directly — inventory updates only when goods are received.</p></div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Create Purchase Order (Draft)</h2></div>
+  <div style="padding:1.25rem;">
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_po">
+      <div class="form-grid">
+        <div class="form-group"><label>Supplier *</label><select name="supplier" required>{% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Warehouse *</label><select name="warehouse" required>{% for w in warehouses %}<option value="{{ w.id }}">{{ w.code }} — {{ w.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Product *</label><select name="product" required>{% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Quantity *</label><input type="number" step="0.0001" min="0.0001" name="quantity" required></div>
+        <div class="form-group"><label>Unit Price (blank = default)</label><input type="number" step="0.01" min="0" name="unit_price"></div>
+        <div class="form-group"><label>Notes</label><input name="notes"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Draft Purchase Order</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Purchase Orders</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>PO #</th><th>Supplier</th><th>Warehouse</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for po in orders %}
+          <tr>
+            <td><code>{{ po.po_number }}</code></td>
+            <td>{{ po.supplier.name }}</td>
+            <td>{{ po.warehouse.code }}</td>
+            <td>{{ active_company.currency }} {{ po.grand_total }}</td>
+            <td><span class="badge badge-info">{{ po.get_status_display }}</span></td>
+            <td>
+              {% if po.status == 'draft' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="submit_po"><input type="hidden" name="po_id" value="{{ po.id }}"><button class="btn btn-outline btn-sm">Submit</button></form>
+              {% elif po.status == 'pending_approval' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve_po"><input type="hidden" name="po_id" value="{{ po.id }}"><button class="btn btn-primary btn-sm">Approve</button></form>
+              {% elif po.status == 'approved' or po.status == 'partially_received' %}
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+                  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="receive_all"><input type="hidden" name="po_id" value="{{ po.id }}"><button class="btn btn-primary btn-sm">Receive All</button></form>
+                  <form method="post" style="display:flex;gap:0.25rem;align-items:center;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="receive_partial">
+                    <input type="hidden" name="po_id" value="{{ po.id }}">
+                    <input type="number" step="0.01" min="0" name="accepted_quantity" placeholder="Acc" style="width:60px;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;" required>
+                    <input type="number" step="0.01" min="0" name="damaged_quantity" placeholder="Dmg" value="0" style="width:60px;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;">
+                    <button class="btn btn-outline btn-sm">Partial GRN</button>
+                  </form>
+                </div>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No purchase orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><h2>Recent Goods Receipts (GRN)</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>GRN #</th><th>PO #</th><th>Warehouse</th><th>Accepted Value</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for g in receipts %}
+          <tr><td><code>{{ g.grn_number }}</code></td><td><code>{{ g.purchase_order.po_number }}</code></td><td>{{ g.warehouse.code }}</td><td>{{ active_company.currency }} {{ g.total_accepted_value }}</td><td>{{ g.received_date }}</td></tr>
+        {% empty %}
+          <tr><td colspan="5">No goods receipts posted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+[Unit]
+Description=InventoryPro ERP Gunicorn Daemon
+After=network.target mysql.service redis-server.service
+
+[Service]
+User=inventorypro
+Group=www-data
+WorkingDirectory=/srv/inventorypro
+RuntimeDirectory=inventorypro
+EnvironmentFile=/srv/inventorypro/.env
+Environment=DJANGO_ENV=production
+ExecStart=/srv/inventorypro/venv/bin/gunicorn config.wsgi:application \
+    --workers 4 \
+    --timeout 120 \
+    --bind unix:/run/inventorypro/gunicorn.sock \
+    --access-logfile /var/log/inventorypro/access.log \
+    --error-logfile /var/log/inventorypro/error.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
