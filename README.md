@@ -2,9 +2,8 @@
 
 Commercial-grade **Multi-Tenant SaaS Inventory Management & Business Analytics Platform** built with **Django 5.2, Django REST Framework, MySQL (separate database per company), Simple JWT, Pandas, NumPy, Chart.js, Celery, Redis, Razorpay, ReportLab, OpenPyXL, and OpenAPI/Swagger**.
 
-## Live Demo
-- **Demo URL:** *`<add your https://demo.yourdomain.com URL here once deployed>`*
-- **Note:** Point any public demo link strictly to an isolated demo-only workspace with sample data. Never post Super Admin (`/platform/` or `/admin/`) credentials or real client URLs publicly.
+## Overview
+**Inventra** is designed for wholesalers, distributors, and manufacturing companies needing strict tenant isolation, auditable stock accounting, and analytics dashboards. Run it locally using the Quick Start below, or browse the screenshots at the bottom of this page.
 
 ## Architecture Highlights
 - **Database-Per-Tenant Isolation:** Every registered company automatically receives its own dedicated MySQL database (`erp_tenant_0001`, `erp_tenant_0002`, …). Zero cross-database foreign keys (`central_user_id` UUID references validated against the central platform DB).
