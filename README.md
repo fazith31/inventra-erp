@@ -78,4 +78,15 @@ Before sharing a live URL publicly or onboarding real clients:
 6. Never commit `.env`, database dumps (`*.sql`), keys, or real client data.
 
 ## Screenshots
-*Add screenshots of the Login screen, Inventra Dashboard, Sales & Invoice PDF preview, and Business Analytics charts under `docs/screenshots/` and embed them here.*
+
+### Dashboard
+![Inventra Dashboard](docs/screenshots/01-dashboard.png)
+
+### Sales Orders & Shipments
+![Inventra Sales Orders](docs/screenshots/02-sales-orders.png)
+
+### Invoices
+![Inventra Invoices](docs/screenshots/03-invoices.png)
+
+### Reports & Exports (CSV / Excel / PDF)
+![Inventra Reports and Exports](docs/screenshots/04-reports.png)
