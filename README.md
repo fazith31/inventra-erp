@@ -81,6 +81,12 @@ Before sharing a live URL publicly or onboarding real clients:
 ### Dashboard
 ![Inventra Dashboard](docs/screenshots/01-dashboard.png)
 
+### Products & Categories
+![Inventra Products and Categories](docs/screenshots/06-products-catalog.png)
+
+### Inventory & Append-Only Stock Ledger
+![Inventra Inventory Ledger](docs/screenshots/05-inventory-ledger.png)
+
 ### Sales Orders & Shipments
 ![Inventra Sales Orders](docs/screenshots/02-sales-orders.png)
 
