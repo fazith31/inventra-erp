@@ -1,4 +1,4 @@
-# Production Deployment Guide — InventoryPro ERP
+# Production Deployment Guide — Inventra
 
 ## Target Stack
 - Ubuntu Linux 22.04 / 24.04 LTS

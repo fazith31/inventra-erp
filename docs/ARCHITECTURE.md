@@ -1,4 +1,4 @@
-# InventoryPro ERP — Multi-Tenant SaaS Architecture
+# Inventra — Multi-Tenant SaaS Architecture
 
 ## Two-Tier Database Isolation
 Every registered company receives its own isolated MySQL database (`erp_tenant_0001`, `erp_tenant_0002`, …).
@@ -18,7 +18,7 @@ Every registered company receives its own isolated MySQL database (`erp_tenant_0
 
 ## Core Domain Guarantees
 - **Append-Only Stock Ledger:** `StockMovement` rejects updates and deletions.
-- **Row-Locked Stock Mutations:** `apps/inventory/services.py` uses `transaction.atomic()` + `select_for_update()` with canonical lock ordering to avoid deadlocks and concurrent race conditions.
+- **Row-Locked Stock Mutations:** `apps/inventory/services.py` uses `tenant_atomic()` + `select_for_update()` with canonical lock ordering to avoid deadlocks and concurrent race conditions across dynamic tenant DB aliases.
 - **Purchase Rule:** Creating or approving a PO never changes stock; inventory increases strictly on `GoodsReceipt` posting (`accepted_quantity`).
 - **Sales Rule:** Confirming an SO reserves stock; shipping deducts on-hand and releases reservation; cancelling releases remaining reservations; restockable returns restore stock.
 - **Billing Security:** HMAC-SHA256 verification on both Razorpay checkout callbacks and webhooks; `WebhookEvent.event_id` enforces idempotency. No card/UPI secrets are ever stored.
