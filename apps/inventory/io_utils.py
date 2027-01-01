@@ -1,11 +1,13 @@
 """CSV and Excel (.xlsx) import/export helpers with formula-injection protection."""
 import csv
 import io
+import zipfile
 from decimal import Decimal, InvalidOperation
 
 from django.db import IntegrityError
 from django.http import HttpResponse
 from openpyxl import Workbook, load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 
 from apps.tenants.context import tenant_atomic
 
@@ -111,21 +113,38 @@ def bulk_import_products(uploaded_file) -> dict:
     filename = (uploaded_file.name or "").lower()
     rows = []
 
+    if uploaded_file.size > 10 * 1024 * 1024:
+        return {"created": 0, "updated": 0, "errors": [{"row": 0, "error": "File exceeds 10 MB limit."}]}
+
     if filename.endswith(".csv"):
-        raw_text = uploaded_file.read().decode("utf-8-sig")
+        try:
+            raw_text = uploaded_file.read().decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return {
+                "created": 0,
+                "updated": 0,
+                "errors": [{"row": 0, "error": "CSV file must be valid UTF-8 encoded text."}],
+            }
         reader = csv.DictReader(io.StringIO(raw_text))
         rows = list(reader)
     elif filename.endswith(".xlsx"):
-        wb = load_workbook(uploaded_file, read_only=True, data_only=True)
-        ws = wb.active
-        header_row = None
-        for idx, values in enumerate(ws.iter_rows(values_only=True)):
-            if idx == 0:
-                header_row = [str(c or "").strip().lower() for c in values]
-                continue
-            if not any(values):
-                continue
-            rows.append(dict(zip(header_row, values)))
+        try:
+            wb = load_workbook(uploaded_file, read_only=True, data_only=True)
+            ws = wb.active
+            header_row = None
+            for idx, values in enumerate(ws.iter_rows(values_only=True)):
+                if idx == 0:
+                    header_row = [str(c or "").strip().lower() for c in values]
+                    continue
+                if not any(values):
+                    continue
+                rows.append(dict(zip(header_row, values)))
+        except (zipfile.BadZipFile, InvalidFileException, OSError, ValueError, KeyError):
+            return {
+                "created": 0,
+                "updated": 0,
+                "errors": [{"row": 0, "error": "Invalid or corrupted Excel (.xlsx) file."}],
+            }
     else:
         return {"created": 0, "updated": 0, "errors": [{"row": 0, "error": "Only .csv and .xlsx files are supported."}]}
 
@@ -133,9 +152,6 @@ def bulk_import_products(uploaded_file) -> dict:
     created = 0
     updated = 0
     valid_types = {choice[0] for choice in Product.ProductType.choices}
-
-    if uploaded_file.size > 10 * 1024 * 1024:
-        return {"created": 0, "updated": 0, "errors": [{"row": 0, "error": "File exceeds 10 MB limit."}]}
 
     with tenant_atomic():
         default_unit = UnitOfMeasure.objects.filter(abbreviation="pcs").first()

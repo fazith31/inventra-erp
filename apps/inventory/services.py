@@ -10,7 +10,8 @@ Every stock balance mutation in InventoryPro ERP MUST go through this module:
 """
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db.models import DecimalField, ExpressionWrapper, F, Sum
+from django.db.models import DecimalField, ExpressionWrapper, F, Sum, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.employees.models import CompanySettings, TenantAuditLog
@@ -618,10 +619,19 @@ def get_inventory_valuation(*, warehouse_id=None) -> dict:
 
 
 def get_low_stock_products():
-    """Return active products whose aggregate on-hand stock <= min_stock_level."""
+    """Return active products whose aggregate on-hand stock <= min_stock_level.
+
+    Uses Coalesce so out-of-stock products with zero StockBalance rows are included.
+    """
     return (
         Product.objects.filter(is_active=True, min_stock_level__gt=0)
-        .annotate(total_on_hand=Sum("stock_balances__quantity_on_hand"))
+        .annotate(
+            total_on_hand=Coalesce(
+                Sum("stock_balances__quantity_on_hand"),
+                Value(ZERO),
+                output_field=DecimalField(max_digits=18, decimal_places=4),
+            )
+        )
         .filter(total_on_hand__lte=F("min_stock_level"))
         .select_related("category", "unit")
     )

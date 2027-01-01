@@ -107,8 +107,20 @@ def analytics_page_view(request):
     if not _require_tenant(request):
         return redirect("login")
 
-    start_date = request.GET.get("start_date") or None
-    end_date = request.GET.get("end_date") or None
+    from datetime import date
+
+    raw_start = request.GET.get("start_date") or None
+    raw_end = request.GET.get("end_date") or None
+    try:
+        start_date = date.fromisoformat(raw_start) if raw_start else None
+    except ValueError:
+        start_date = None
+        messages.warning(request, "Ignored invalid start date (use YYYY-MM-DD).")
+    try:
+        end_date = date.fromisoformat(raw_end) if raw_end else None
+    except ValueError:
+        end_date = None
+        messages.warning(request, "Ignored invalid end date (use YYYY-MM-DD).")
     warehouse_id = request.GET.get("warehouse") or None
     category_id = request.GET.get("category") or None
 

@@ -225,6 +225,8 @@ REST_FRAMEWORK = {
         "register": "10/minute",
     },
     "EXCEPTION_HANDLER": "apps.tenants.exceptions.api_exception_handler",
+    # Prevent DRF from hijacking `?format=csv|xlsx|pdf` on report export endpoints
+    "URL_FORMAT_OVERRIDE": None,
 }
 
 # ------------------------------------------------------------------------------

@@ -21,7 +21,11 @@ class ReportExportAPIView(APIView):
 
     @extend_schema(responses=OpenApiTypes.BINARY)
     def get(self, request, report_type: str):
-        fmt = (request.query_params.get("format") or "csv").lower()
+        fmt = (
+            request.query_params.get("format")
+            or request.query_params.get("export_format")
+            or "csv"
+        ).lower()
         valid_types = {c[0] for c in ReportJob.ReportType.choices}
         valid_formats = {c[0] for c in ReportJob.ExportFormat.choices}
         if report_type not in valid_types:
