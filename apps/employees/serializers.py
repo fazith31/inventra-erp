@@ -130,6 +130,16 @@ class CompanySettingsSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "updated_at")
 
+    def validate_logo(self, value):
+        if value is None:
+            return value
+        if value.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("Company logo must be 5 MB or smaller.")
+        name_lower = (value.name or "").lower()
+        if not name_lower.endswith((".jpg", ".jpeg", ".png", ".webp")):
+            raise serializers.ValidationError("Allowed logo formats: JPG, JPEG, PNG, WEBP.")
+        return value
+
 
 class TenantAuditLogSerializer(serializers.ModelSerializer):
     class Meta:
