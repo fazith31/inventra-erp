@@ -268,6 +268,13 @@ def transfers_page_view(request):
                 }
                 receive_warehouse_transfer(transfer=trf, receipts=receipts, actor_user=request.user)
                 messages.success(request, f"Transfer {trf.transfer_number} received.")
+            elif action == "cancel_transfer":
+                trf = get_object_or_404(StockTransfer, id=request.POST.get("transfer_id"))
+                if trf.status != StockTransfer.Status.DRAFT:
+                    raise InventoryError("Only draft transfers can be cancelled.")
+                trf.status = StockTransfer.Status.CANCELLED
+                trf.save(update_fields=["status", "updated_at"])
+                messages.info(request, f"Transfer {trf.transfer_number} cancelled.")
         except (InventoryError, InvalidOperation, Exception) as exc:
             messages.error(request, str(exc))
         return redirect("transfers-page")

@@ -216,6 +216,10 @@ a:hover {
   flex-direction: column;
   flex-shrink: 0;
   padding: 1.25rem 0.9rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .sidebar .brand-mark {
@@ -392,6 +396,26 @@ th, td {
   border-bottom: 1px solid var(--border);
 }
 
+td code {
+  white-space: nowrap;
+  font-size: 0.84rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-info { background: var(--primary-soft); color: var(--primary); }
+
 th {
   background: var(--surface-alt);
   color: var(--text-muted);
@@ -410,20 +434,6 @@ tbody tr:hover {
 }
 
 /* Badges & Alerts */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.badge-success { background: var(--success-soft); color: var(--success); }
-.badge-warning { background: var(--warning-soft); color: var(--warning); }
-.badge-danger { background: var(--danger-soft); color: var(--danger); }
-.badge-info { background: var(--primary-soft); color: var(--primary); }
-
 .alert {
   padding: 0.75rem 1rem;
   border-radius: 8px;

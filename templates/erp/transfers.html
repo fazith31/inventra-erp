@@ -67,12 +67,20 @@
             <td><span class="badge badge-info">{{ t.get_status_display }}</span></td>
             <td>
               {% if t.status == 'draft' %}
-                <form method="post">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="dispatch">
-                  <input type="hidden" name="transfer_id" value="{{ t.id }}">
-                  <button type="submit" class="btn btn-primary btn-sm">Dispatch</button>
-                </form>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="dispatch">
+                    <input type="hidden" name="transfer_id" value="{{ t.id }}">
+                    <button type="submit" class="btn btn-primary btn-sm">Dispatch</button>
+                  </form>
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel_transfer">
+                    <input type="hidden" name="transfer_id" value="{{ t.id }}">
+                    <button type="submit" class="btn btn-outline btn-sm">Cancel</button>
+                  </form>
+                </div>
               {% elif t.status == 'in_transit' or t.status == 'partially_received' %}
                 <form method="post">
                   {% csrf_token %}
