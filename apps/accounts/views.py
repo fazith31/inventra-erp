@@ -88,6 +88,11 @@ class CompanyRegisterAPIView(APIView):
     serializer_class = CompanyRegistrationSerializer
 
     def post(self, request):
+        if not getattr(settings, "PUBLIC_REGISTRATION_ENABLED", True):
+            return Response(
+                {"detail": "Public company registration is disabled on this deployment."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = CompanyRegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data

@@ -278,6 +278,9 @@ EMAIL_VERIFICATION_EXPIRY_HOURS = 48
 PASSWORD_RESET_EXPIRY_HOURS = 2
 EMPLOYEE_INVITATION_EXPIRY_DAYS = 7
 
+# Public Registration (set False on public demo deployments to prevent unbounded DB creation)
+PUBLIC_REGISTRATION_ENABLED = config("PUBLIC_REGISTRATION_ENABLED", default=True, cast=bool)
+
 # Session Security
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

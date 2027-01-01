@@ -1,4 +1,5 @@
 """Session-authenticated web UI views for Phase 1 (SaaS Foundation)."""
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -28,6 +29,7 @@ def login_page_view(request):
     if request.user.is_authenticated:
         return redirect("home")
 
+    registration_enabled = getattr(settings, "PUBLIC_REGISTRATION_ENABLED", True)
     if request.method == "POST":
         email = (request.POST.get("email") or "").strip().lower()
         password = request.POST.get("password") or ""
@@ -44,7 +46,11 @@ def login_page_view(request):
                 reason="Web login failed",
             )
             messages.error(request, "Invalid email or password.")
-            return render(request, "authentication/login.html", {"email": email})
+            return render(
+                request,
+                "authentication/login.html",
+                {"email": email, "registration_enabled": registration_enabled},
+            )
 
         login(request, user)
         membership = (
@@ -78,12 +84,35 @@ def login_page_view(request):
         logout(request)
         messages.error(request, "No active company workspace is assigned to this account.")
 
-    return render(request, "authentication/login.html")
+    return render(
+        request,
+        "authentication/login.html",
+        {"registration_enabled": registration_enabled},
+    )
 
 
 def register_page_view(request):
     if request.user.is_authenticated:
         return redirect("home")
+
+    registration_enabled = getattr(settings, "PUBLIC_REGISTRATION_ENABLED", True)
+    if not registration_enabled:
+        if request.method == "POST":
+            messages.warning(
+                request,
+                "Public company registration is disabled on this deployment. Please sign in with your workspace account.",
+            )
+            return render(
+                request,
+                "authentication/register.html",
+                {"registration_enabled": False},
+                status=403,
+            )
+        return render(
+            request,
+            "authentication/register.html",
+            {"registration_enabled": False},
+        )
 
     form_data = {}
     if request.method == "POST":
@@ -137,7 +166,11 @@ def register_page_view(request):
                     request,
                     "Could not provision your company database right now. Please check server logs.",
                 )
-                return render(request, "authentication/register.html", {"form": form_data})
+                return render(
+                    request,
+                    "authentication/register.html",
+                    {"form": form_data, "registration_enabled": True},
+                )
 
             login(request, user)
             request.session["active_company_id"] = str(company.id)
@@ -147,7 +180,11 @@ def register_page_view(request):
             )
             return redirect("dashboard")
 
-    return render(request, "authentication/register.html", {"form": form_data})
+    return render(
+        request,
+        "authentication/register.html",
+        {"form": form_data, "registration_enabled": True},
+    )
 
 
 @login_required

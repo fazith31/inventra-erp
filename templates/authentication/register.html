@@ -2,75 +2,85 @@
 {% block title %}Register Company — Inventra{% endblock %}
 {% block body %}
 <div class="auth-page">
-  <div class="auth-card wide">
+  <div class="auth-card {% if registration_enabled is not False %}wide{% endif %}">
     <div class="brand-mark">
       <span class="brand-icon">in</span>
       <span>Inventra</span>
     </div>
-    <h1>Register your company</h1>
-    <p class="auth-subtitle">Every company receives its own dedicated, isolated MySQL database automatically.</p>
 
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-    {% endfor %}
+    {% if registration_enabled is False %}
+      <h1>Registration disabled</h1>
+      <p class="auth-subtitle">Public company signup is turned off on this demo deployment to protect isolated database resources.</p>
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+      <a class="btn btn-primary btn-block" href="{% url 'login' %}">Go to Sign In</a>
+    {% else %}
+      <h1>Register your company</h1>
+      <p class="auth-subtitle">Every company receives its own dedicated, isolated MySQL database automatically.</p>
 
-    <form method="post" action="{% url 'register' %}" data-disable-on-submit>
-      {% csrf_token %}
-      <div class="form-grid">
-        <div class="section-label">Company Owner Account</div>
-        <div class="form-group">
-          <label for="full_name">Full Name *</label>
-          <input type="text" id="full_name" name="full_name" value="{{ form.full_name|default:'' }}" required placeholder="Aarav Mehta">
-        </div>
-        <div class="form-group">
-          <label for="email">Work Email *</label>
-          <input type="email" id="email" name="email" value="{{ form.email|default:'' }}" required placeholder="owner@company.com">
-        </div>
-        <div class="form-group">
-          <label for="password">Password *</label>
-          <input type="password" id="password" name="password" required minlength="8" placeholder="Min. 8 characters">
-        </div>
-        <div class="form-group">
-          <label for="password_confirm">Confirm Password *</label>
-          <input type="password" id="password_confirm" name="password_confirm" required minlength="8" placeholder="Repeat password">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+
+      <form method="post" action="{% url 'register' %}" data-disable-on-submit>
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="section-label">Company Owner Account</div>
+          <div class="form-group">
+            <label for="full_name">Full Name *</label>
+            <input type="text" id="full_name" name="full_name" value="{{ form.full_name|default:'' }}" required placeholder="Aarav Mehta">
+          </div>
+          <div class="form-group">
+            <label for="email">Work Email *</label>
+            <input type="email" id="email" name="email" value="{{ form.email|default:'' }}" required placeholder="owner@company.com">
+          </div>
+          <div class="form-group">
+            <label for="password">Password *</label>
+            <input type="password" id="password" name="password" required minlength="8" placeholder="Min. 8 characters">
+          </div>
+          <div class="form-group">
+            <label for="password_confirm">Confirm Password *</label>
+            <input type="password" id="password_confirm" name="password_confirm" required minlength="8" placeholder="Repeat password">
+          </div>
+
+          <div class="section-label">Company Profile</div>
+          <div class="form-group">
+            <label for="company_name">Company Name *</label>
+            <input type="text" id="company_name" name="company_name" value="{{ form.company_name|default:'' }}" required placeholder="Acme Wholesale Pvt Ltd">
+          </div>
+          <div class="form-group">
+            <label for="phone">Contact Phone</label>
+            <input type="text" id="phone" name="phone" value="{{ form.phone|default:'' }}" placeholder="+91 98765 43210">
+          </div>
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency">
+              <option value="INR" {% if form.currency == 'INR' or not form.currency %}selected{% endif %}>INR — Indian Rupee</option>
+              <option value="USD" {% if form.currency == 'USD' %}selected{% endif %}>USD — US Dollar</option>
+              <option value="EUR" {% if form.currency == 'EUR' %}selected{% endif %}>EUR — Euro</option>
+              <option value="GBP" {% if form.currency == 'GBP' %}selected{% endif %}>GBP — British Pound</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tax_id">Tax / GST Registration</label>
+            <input type="text" id="tax_id" name="tax_id" value="{{ form.tax_id|default:'' }}" placeholder="Optional">
+          </div>
+          <div class="form-group full">
+            <label for="address">Business Address</label>
+            <input type="text" id="address" name="address" value="{{ form.address|default:'' }}" placeholder="Street, City, State, Postal Code">
+          </div>
         </div>
 
-        <div class="section-label">Company Profile</div>
-        <div class="form-group">
-          <label for="company_name">Company Name *</label>
-          <input type="text" id="company_name" name="company_name" value="{{ form.company_name|default:'' }}" required placeholder="Acme Wholesale Pvt Ltd">
-        </div>
-        <div class="form-group">
-          <label for="phone">Contact Phone</label>
-          <input type="text" id="phone" name="phone" value="{{ form.phone|default:'' }}" placeholder="+91 98765 43210">
-        </div>
-        <div class="form-group">
-          <label for="currency">Currency</label>
-          <select id="currency" name="currency">
-            <option value="INR" {% if form.currency == 'INR' or not form.currency %}selected{% endif %}>INR — Indian Rupee</option>
-            <option value="USD" {% if form.currency == 'USD' %}selected{% endif %}>USD — US Dollar</option>
-            <option value="EUR" {% if form.currency == 'EUR' %}selected{% endif %}>EUR — Euro</option>
-            <option value="GBP" {% if form.currency == 'GBP' %}selected{% endif %}>GBP — British Pound</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="tax_id">Tax / GST Registration</label>
-          <input type="text" id="tax_id" name="tax_id" value="{{ form.tax_id|default:'' }}" placeholder="Optional">
-        </div>
-        <div class="form-group full">
-          <label for="address">Business Address</label>
-          <input type="text" id="address" name="address" value="{{ form.address|default:'' }}" placeholder="Street, City, State, Postal Code">
-        </div>
-      </div>
+        <button type="submit" class="btn btn-primary btn-block" data-loading-text="Provisioning isolated database...">
+          Create Company Workspace
+        </button>
+      </form>
 
-      <button type="submit" class="btn btn-primary btn-block" data-loading-text="Provisioning isolated database...">
-        Create Company Workspace
-      </button>
-    </form>
-
-    <p style="text-align:center;margin:1.25rem 0 0;font-size:0.88rem;color:var(--text-muted);">
-      Already registered? <a href="{% url 'login' %}"><strong>Sign in</strong></a>
-    </p>
+      <p style="text-align:center;margin:1.25rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+        Already registered? <a href="{% url 'login' %}"><strong>Sign in</strong></a>
+      </p>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

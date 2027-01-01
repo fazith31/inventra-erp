@@ -74,7 +74,7 @@ Before sharing a live URL publicly or onboarding real clients:
 2. Set `DJANGO_ENV=production`, `DJANGO_DEBUG=False`, fresh `DJANGO_SECRET_KEY`, fresh `TENANT_DB_ENCRYPTION_KEY`, and proper `ALLOWED_HOSTS`.
 3. Use a restricted MySQL user (not `root`) and keep `TENANT_CREATE_MYSQL_USER=True` in production.
 4. Connect real SMTP credentials, Redis (`CELERY_TASK_ALWAYS_EAGER=False`), and Razorpay keys/webhook secrets before charging customers.
-5. Separate public demo databases from client production databases, rate-limit or disable open signups on public demos (to protect disk space from unlimited `erp_tenant_XXXX` DB creation), and schedule periodic backups via `deploy/backup_mysql.sh`.
+5. Separate public demo databases from client production databases, set `PUBLIC_REGISTRATION_ENABLED=False` on public demos (to protect disk space from unlimited `erp_tenant_XXXX` DB creation), and schedule periodic backups via `deploy/backup_mysql.sh`.
 6. Never commit `.env`, database dumps (`*.sql`), keys, or real client data.
 
 ## Screenshots

@@ -27,9 +27,11 @@
       <button type="submit" class="btn btn-primary btn-block" data-loading-text="Signing in...">Sign In</button>
     </form>
 
-    <p style="text-align:center;margin:1.25rem 0 0;font-size:0.88rem;color:var(--text-muted);">
-      New company? <a href="{% url 'register' %}"><strong>Create your SaaS workspace</strong></a>
-    </p>
+    {% if registration_enabled is not False %}
+      <p style="text-align:center;margin:1.25rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+        New company? <a href="{% url 'register' %}"><strong>Create your SaaS workspace</strong></a>
+      </p>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
