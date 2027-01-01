@@ -10,11 +10,11 @@ Every stock balance mutation in InventoryPro ERP MUST go through this module:
 """
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import transaction
 from django.db.models import DecimalField, ExpressionWrapper, F, Sum
 from django.utils import timezone
 
 from apps.employees.models import CompanySettings, TenantAuditLog
+from apps.tenants.context import tenant_atomic
 from apps.warehouses.models import StockTransfer, StockTransferItem
 
 from .models import (
@@ -41,7 +41,7 @@ class InsufficientStockError(InventoryError):
 
 def next_doc_number(prefix: str, *, width: int = 6) -> str:
     """Atomically generate a sequential tenant-scoped document number (e.g. MOV-000001)."""
-    with transaction.atomic():
+    with tenant_atomic():
         seq, _ = TenantDocumentSequence.objects.select_for_update().get_or_create(
             prefix=prefix, defaults={"last_value": 0}
         )
@@ -190,7 +190,7 @@ def record_opening_stock(
     qty = _to_qty(quantity)
     if qty <= ZERO:
         raise InventoryError("Opening stock quantity must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         return _apply_movement(
             product=product,
             warehouse=warehouse,
@@ -220,7 +220,7 @@ def receive_stock(
     qty = _to_qty(quantity)
     if qty <= ZERO:
         raise InventoryError("Received quantity must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         return _apply_movement(
             product=product,
             warehouse=warehouse,
@@ -252,7 +252,7 @@ def dispatch_stock(
     qty = _to_qty(quantity)
     if qty <= ZERO:
         raise InventoryError("Dispatch quantity must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         return _apply_movement(
             product=product,
             warehouse=warehouse,
@@ -281,7 +281,7 @@ def reserve_stock(
     qty = _to_qty(quantity)
     if qty <= ZERO:
         raise InventoryError("Reservation quantity must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         return _apply_movement(
             product=product,
             warehouse=warehouse,
@@ -309,7 +309,7 @@ def release_stock(
     qty = _to_qty(quantity)
     if qty <= ZERO:
         raise InventoryError("Release quantity must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         return _apply_movement(
             product=product,
             warehouse=warehouse,
@@ -348,7 +348,7 @@ def adjust_stock(
     )
     adj_number = next_doc_number("ADJ")
 
-    with transaction.atomic():
+    with tenant_atomic():
         _balance, movement = _apply_movement(
             product=product,
             warehouse=warehouse,
@@ -397,7 +397,7 @@ def reconcile_stock(
         raise InventoryError("Physical counted quantity cannot be negative.")
     rec_number = next_doc_number("REC")
 
-    with transaction.atomic():
+    with tenant_atomic():
         balance = _lock_balance(product, warehouse)
         system_qty = balance.quantity_on_hand
         variance = counted - system_qty
@@ -449,7 +449,7 @@ def dispatch_warehouse_transfer(
     *, transfer: StockTransfer, actor_user=None
 ) -> StockTransfer:
     """Move stock out of source warehouse into destination's in-transit tracking."""
-    with transaction.atomic():
+    with tenant_atomic():
         locked_transfer = (
             StockTransfer.objects.select_for_update()
             .select_related("source_warehouse", "destination_warehouse")
@@ -522,7 +522,7 @@ def receive_warehouse_transfer(
 
     `receipts`: mapping of `product_id` (str or UUID) -> quantity to receive now.
     """
-    with transaction.atomic():
+    with tenant_atomic():
         locked_transfer = (
             StockTransfer.objects.select_for_update()
             .select_related("source_warehouse", "destination_warehouse")

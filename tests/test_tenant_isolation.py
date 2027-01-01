@@ -15,8 +15,10 @@ Verifies against REAL separate MySQL databases:
 import MySQLdb
 from django.conf import settings
 from django.db import connections
-from django.test import TransactionTestCase, override_settings
+from django.test import override_settings
 from django.urls import reverse
+
+from tests.base import LiveTenantTransactionTestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -31,10 +33,8 @@ from apps.tenants.models import Company, TenantDatabase
 
 
 @override_settings(TENANT_DB_PREFIX="erp_test_tenant_")
-class MultiTenantIsolationTests(TransactionTestCase):
+class MultiTenantIsolationTests(LiveTenantTransactionTestCase):
     """End-to-end isolation tests using real per-tenant MySQL databases."""
-
-    databases = "__all__"
 
     def setUp(self):
         super().setUp()

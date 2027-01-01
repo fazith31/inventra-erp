@@ -1,10 +1,10 @@
-from django.db import transaction
 from django.db.models import Count
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.employees.models import TenantAuditLog
+from apps.tenants.context import tenant_atomic
 from apps.inventory.models import StockBalance, StockMovement
 from apps.inventory.serializers import StockBalanceSerializer, StockMovementSerializer
 from apps.inventory.services import (
@@ -128,7 +128,7 @@ class StockTransferViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        with transaction.atomic():
+        with tenant_atomic():
             transfer = StockTransfer.objects.create(
                 transfer_number=next_doc_number("TRF"),
                 created_by_user_id=request.user.id,

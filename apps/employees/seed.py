@@ -1,5 +1,5 @@
 """Default permissions, roles, settings, and initial owner seeding for new tenants."""
-from django.db import transaction
+from apps.tenants.context import tenant_atomic
 
 from .models import CompanySettings, Employee, Permission, Role, TenantAuditLog
 
@@ -145,7 +145,7 @@ DEFAULT_ROLES = {
 
 def seed_new_tenant(*, company, owner) -> Employee:
     """Seed a freshly provisioned tenant database (must run inside `tenant_context`)."""
-    with transaction.atomic():
+    with tenant_atomic():
         perm_map = {}
         for codename, name, module in DEFAULT_PERMISSIONS:
             perm, _ = Permission.objects.get_or_create(

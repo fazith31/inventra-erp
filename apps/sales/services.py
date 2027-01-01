@@ -2,11 +2,11 @@
 from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import transaction
 from django.utils import timezone
 
 from apps.customers.models import Customer
 from apps.employees.models import CompanySettings, TenantAuditLog
+from apps.tenants.context import tenant_atomic
 from apps.inventory.models import StockMovement
 from apps.inventory.services import (
     InventoryError,
@@ -65,7 +65,7 @@ def create_sales_order(
     if not items_data:
         raise InventoryError("Sales order must contain at least one product line.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         so = SalesOrder.objects.create(
             so_number=next_doc_number("SO"),
             customer=customer,
@@ -125,7 +125,7 @@ def create_sales_order(
 
 def confirm_sales_order(*, so: SalesOrder, actor_user=None) -> SalesOrder:
     """Confirm a SalesOrder and atomically RESERVE available inventory."""
-    with transaction.atomic():
+    with tenant_atomic():
         locked_so = (
             SalesOrder.objects.select_for_update()
             .select_related("warehouse")
@@ -169,7 +169,7 @@ def confirm_sales_order(*, so: SalesOrder, actor_user=None) -> SalesOrder:
 
 
 def mark_sales_order_processing(*, so: SalesOrder) -> SalesOrder:
-    with transaction.atomic():
+    with tenant_atomic():
         locked_so = SalesOrder.objects.select_for_update().get(pk=so.pk)
         if locked_so.status != SalesOrder.Status.CONFIRMED:
             raise InventoryError("Only confirmed sales orders can move to processing.")
@@ -191,7 +191,7 @@ def create_shipment(
     if not shipment_lines:
         raise InventoryError("Shipment must contain at least one item.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         locked_so = (
             SalesOrder.objects.select_for_update()
             .select_related("warehouse")
@@ -275,7 +275,7 @@ def create_shipment(
 
 def cancel_sales_order(*, so: SalesOrder, actor_user=None) -> SalesOrder:
     """Cancel order prior to full dispatch and release all remaining reservations."""
-    with transaction.atomic():
+    with tenant_atomic():
         locked_so = (
             SalesOrder.objects.select_for_update()
             .select_related("warehouse")
@@ -324,7 +324,7 @@ def process_sales_return(
     if not return_lines:
         raise InventoryError("Sales return must include at least one line.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         locked_so = (
             SalesOrder.objects.select_for_update()
             .select_related("warehouse", "customer")
@@ -403,7 +403,7 @@ def generate_invoice_from_sales_order(
     *, so: SalesOrder, notes: str = "", actor_user=None
 ) -> Invoice:
     """Auto-generate a numbered commercial Invoice from a SalesOrder."""
-    with transaction.atomic():
+    with tenant_atomic():
         locked_so = (
             SalesOrder.objects.select_for_update()
             .select_related("customer")
@@ -488,7 +488,7 @@ def record_invoice_payment(
     pay_amount = _q2(amount)
     if pay_amount <= ZERO:
         raise InventoryError("Payment amount must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         locked_inv = (
             Invoice.objects.select_for_update()
             .select_related("customer")

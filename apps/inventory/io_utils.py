@@ -3,9 +3,11 @@ import csv
 import io
 from decimal import Decimal, InvalidOperation
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 from django.http import HttpResponse
 from openpyxl import Workbook, load_workbook
+
+from apps.tenants.context import tenant_atomic
 
 from .models import Category, Product, UnitOfMeasure
 
@@ -135,7 +137,7 @@ def bulk_import_products(uploaded_file) -> dict:
     if uploaded_file.size > 10 * 1024 * 1024:
         return {"created": 0, "updated": 0, "errors": [{"row": 0, "error": "File exceeds 10 MB limit."}]}
 
-    with transaction.atomic():
+    with tenant_atomic():
         default_unit = UnitOfMeasure.objects.filter(abbreviation="pcs").first()
         for idx, row in enumerate(rows, start=2):
             norm = {str(k or "").strip().lower(): v for k, v in row.items()}
@@ -181,7 +183,7 @@ def bulk_import_products(uploaded_file) -> dict:
             is_active = is_active_raw not in ("false", "0", "no", "inactive")
 
             try:
-                with transaction.atomic():
+                with tenant_atomic():
                     _obj, was_created = Product.objects.update_or_create(
                         sku=sku,
                         defaults={

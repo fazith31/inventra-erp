@@ -1,10 +1,10 @@
 """Atomic business logic for Purchase Orders, Approvals, Goods Receipts, and Supplier Payments."""
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import transaction
 from django.utils import timezone
 
 from apps.employees.models import TenantAuditLog
+from apps.tenants.context import tenant_atomic
 from apps.inventory.models import StockMovement
 from apps.inventory.services import InventoryError, next_doc_number, receive_stock
 from apps.suppliers.models import Supplier
@@ -63,7 +63,7 @@ def create_purchase_order(
     if not items_data:
         raise InventoryError("Purchase order must contain at least one product line.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         po = PurchaseOrder.objects.create(
             po_number=next_doc_number("PO"),
             supplier=supplier,
@@ -121,7 +121,7 @@ def create_purchase_order(
 
 
 def submit_po_for_approval(*, po: PurchaseOrder, actor_user=None) -> PurchaseOrder:
-    with transaction.atomic():
+    with tenant_atomic():
         locked = PurchaseOrder.objects.select_for_update().get(pk=po.pk)
         if locked.status != PurchaseOrder.Status.DRAFT:
             raise InventoryError("Only draft purchase orders can be submitted for approval.")
@@ -132,7 +132,7 @@ def submit_po_for_approval(*, po: PurchaseOrder, actor_user=None) -> PurchaseOrd
 
 def approve_purchase_order(*, po: PurchaseOrder, actor_user=None) -> PurchaseOrder:
     """Approve a PO — STILL does not increase inventory until goods are received."""
-    with transaction.atomic():
+    with tenant_atomic():
         locked = PurchaseOrder.objects.select_for_update().get(pk=po.pk)
         if locked.status != PurchaseOrder.Status.PENDING_APPROVAL:
             raise InventoryError("Only pending-approval purchase orders can be approved.")
@@ -163,7 +163,7 @@ def approve_purchase_order(*, po: PurchaseOrder, actor_user=None) -> PurchaseOrd
 def reject_purchase_order(
     *, po: PurchaseOrder, reason: str = "", actor_user=None
 ) -> PurchaseOrder:
-    with transaction.atomic():
+    with tenant_atomic():
         locked = PurchaseOrder.objects.select_for_update().get(pk=po.pk)
         if locked.status != PurchaseOrder.Status.PENDING_APPROVAL:
             raise InventoryError("Only pending-approval purchase orders can be rejected.")
@@ -190,7 +190,7 @@ def post_goods_receipt(
     if not receipt_lines:
         raise InventoryError("Goods receipt must include at least one line.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         locked_po = (
             PurchaseOrder.objects.select_for_update()
             .select_related("supplier", "warehouse")
@@ -341,7 +341,7 @@ def record_supplier_payment(
     pay_amount = _q2(amount)
     if pay_amount <= ZERO:
         raise InventoryError("Payment amount must be greater than zero.")
-    with transaction.atomic():
+    with tenant_atomic():
         locked_sup = Supplier.objects.select_for_update().get(pk=supplier.pk)
         payment = SupplierPayment.objects.create(
             payment_number=next_doc_number("SPAY"),

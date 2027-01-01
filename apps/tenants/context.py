@@ -69,6 +69,17 @@ def get_current_tenant_db_alias() -> str:
     return require_current_tenant().db_alias
 
 
+def tenant_atomic():
+    """Open an atomic transaction scoped strictly to the active tenant DB alias.
+
+    Django's bare `transaction.atomic()` targets `default` (Central Platform DB),
+    so every tenant-side write/row-lock MUST use `tenant_atomic()` instead.
+    """
+    from django.db import transaction
+
+    return transaction.atomic(using=get_current_tenant_db_alias())
+
+
 @contextmanager
 def tenant_context(
     *, company_id: UUID, tenant_code: str, company_name: str, db_alias: str

@@ -5,8 +5,10 @@ from unittest.mock import MagicMock
 import MySQLdb
 from django.conf import settings
 from django.db import connections
-from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
+
+from tests.base import LiveTenantTransactionTestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -88,10 +90,8 @@ class PurchaseSalesUnitTests(SimpleTestCase):
 
 
 @override_settings(TENANT_DB_PREFIX="erp_test_p3_")
-class PurchaseAndSalesLiveTests(TransactionTestCase):
+class PurchaseAndSalesLiveTests(LiveTenantTransactionTestCase):
     """End-to-end live MySQL workflow tests (PO -> GRN -> SO -> Shipment -> Return -> Invoice)."""
-
-    databases = "__all__"
 
     def setUp(self):
         super().setUp()

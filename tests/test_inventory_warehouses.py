@@ -17,8 +17,10 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connections
-from django.test import TransactionTestCase, override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
+
+from tests.base import LiveTenantTransactionTestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -45,7 +47,7 @@ from apps.tenants.models import Company
 from apps.warehouses.models import StockTransfer, StockTransferItem, Warehouse
 
 
-class InventoryUtilityUnitTests(TransactionTestCase):
+class InventoryUtilityUnitTests(SimpleTestCase):
     """DB-independent unit checks for spreadsheet safety helpers."""
 
     def test_csv_formula_injection_sanitized(self):
@@ -57,10 +59,8 @@ class InventoryUtilityUnitTests(TransactionTestCase):
 
 
 @override_settings(TENANT_DB_PREFIX="erp_test_inv_")
-class InventoryAndWarehouseLiveTests(TransactionTestCase):
+class InventoryAndWarehouseLiveTests(LiveTenantTransactionTestCase):
     """Full end-to-end live MySQL tests for Phase 2 inventory engine & transfers."""
-
-    databases = "__all__"
 
     def setUp(self):
         super().setUp()

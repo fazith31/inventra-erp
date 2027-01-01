@@ -1,11 +1,11 @@
 """Atomic business logic for BOM versioning and the 10-step Manufacturing workflow."""
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
 from apps.employees.models import TenantAuditLog
+from apps.tenants.context import tenant_atomic
 from apps.inventory.models import StockBalance, StockMovement
 from apps.inventory.services import (
     InventoryError,
@@ -50,7 +50,7 @@ def create_bom(
     if not items_data:
         raise InventoryError("A Bill of Materials must include at least one raw material.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         max_ver = (
             BillOfMaterials.objects.filter(finished_product=finished_product).aggregate(
                 max_v=Max("version")
@@ -142,7 +142,7 @@ def create_production_order(
     labor_est = _q2(bom.labor_cost_per_batch * multiplier)
     overhead_est = _q2(bom.overhead_cost_per_batch * multiplier)
 
-    with transaction.atomic():
+    with tenant_atomic():
         order = ProductionOrder.objects.create(
             order_number=next_doc_number("PRD"),
             finished_product=bom.finished_product,
@@ -203,7 +203,7 @@ def check_material_availability(order: ProductionOrder) -> list[dict]:
 
 def issue_raw_materials(*, order: ProductionOrder, actor_user=None) -> ProductionOrder:
     """Atomically issue all pending raw materials from raw_material_warehouse."""
-    with transaction.atomic():
+    with tenant_atomic():
         locked = (
             ProductionOrder.objects.select_for_update()
             .select_related("raw_material_warehouse")
@@ -276,7 +276,7 @@ def record_production_output(
     if good_qty < ZERO or waste_qty < ZERO:
         raise InventoryError("Output and wastage quantities cannot be negative.")
 
-    with transaction.atomic():
+    with tenant_atomic():
         locked = (
             ProductionOrder.objects.select_for_update()
             .select_related("finished_product", "finished_goods_warehouse")
